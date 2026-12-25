@@ -43,6 +43,7 @@ Player::Player(Table* tableptr, std::string name, int money)
     this -> money = money;
 
     currentBet = 0;
+    highestCard = 2;
 }
 
 void Player::showCards()
@@ -67,20 +68,15 @@ void Player::showCards()
         switch (element.second)
         {
         case 1:
-            text += "♠️";
-        break;
+            text += "♠️"; break;
         case 2:
-            text += "♥️";
-        break;
+            text += "♥️"; break;
         case 3:
-            text += "♦️";
-        break;
+            text += "♦️"; break;
         case 4:
-            text += "♣️";
-        break;
+            text += "♣️"; break;
         default:
-            text += "ERROR";
-        break;
+            text += "ERROR"; break;
         }
 
         std::cout<<name<<": "<<text<<std::endl;
@@ -88,9 +84,43 @@ void Player::showCards()
     std::cout<<std::endl;
 }
 
-int Player::whichSet()
+void Player::showSet()
 {
-    int set = 0;
+    std::cout<<name<<": ";
+    // which set
+    switch (playerSet)
+    {
+        case 1:
+            std::cout<<"high card"; break;
+        case 2:
+            std::cout<<"pair"; break;
+        case 3:
+            std::cout<<"2 pairs"; break;
+        case 4:
+            std::cout<<"three of a kind"; break;
+        case 5:
+            std::cout<<"straight"; break;
+        case 6:
+            std::cout<<"flush"; break;
+        case 7:
+            std::cout<<"full hous"; break;
+        case 8:
+            std::cout<<"four of a kind"; break;
+        case 9:
+            std::cout<<"poker"; break;
+        case 10:
+            std::cout<<"royal poker"; break;    
+    }
+    // highest card in set
+    std::cout<<std::endl;
+    std::cout<<"highest card: "<<highestCard<<std::endl;
+    std::cout<<std::endl;
+
+}
+
+void Player::calculateSet()
+{
+    int set = 1;
 
     allCards = tableptr -> tableCards;
     allCards.insert(allCards.end(), cards.begin(), cards.end());
@@ -110,30 +140,28 @@ int Player::whichSet()
             //pair and 2 pairs
             if(set < 2 && !para) set = 2;
             else if(set < 3 && para) set = 3;
+            if(highestCard < allCards[i].first) highestCard = allCards[i].first;
             para = true;
         } else if(ile == 3) {
             // three of a kind
             triple = true;
             if(set < 4) set = 4;
+            if(highestCard < allCards[i].first) highestCard = allCards[i].first;
         } else if(ile == 4 && set < 8) {
             // four of a kind
             set = 8;
+            if(highestCard < allCards[i].first) highestCard = allCards[i].first;
         }
         
         //full hous
-        if(para && triple && set < 7) set = 7;
+        if(para && triple && set < 7) {
+            set = 7;
+        }
         
         i += ile;
     }
-
-    // obliczanie strita
-    // bool strit = true;
-    // for(int i = 0; i < allCards.size() - 1; i++)
-    // {
-    //     if(allCards[i].first + 1 != allCards[i+1].first) strit = false;
-    // }
-    // if(strit && set < 5) set = 5;
     
+    // obliczanie strita
     i = 0;
     int howMany = 0;
     while (i < allCards.size() - 1)
@@ -141,7 +169,7 @@ int Player::whichSet()
         int ile = std::count_if(allCards.begin(), allCards.end(), [&](const auto& card) {return card.first == allCards[i].first; });
         if(i + ile > allCards.size() - 1) break;
         if(allCards[i].first + 1 == allCards[i + ile].first) howMany++;
-        if(howMany == 4) break;
+        if(howMany == 4) { highestCard = allCards[i+1].first; break;}
         if(allCards[i].first + 1 != allCards[i + ile].first) howMany = 0;
         
         i += ile;
@@ -158,7 +186,17 @@ int Player::whichSet()
     while(i < allCards.size()-1)
     {    
         int ile = std::count_if(allCards.begin(), allCards.end(), [&](const auto& card) {return card.second == allCards[i].second; });
-        if(ile >= 5 && set < 6) { set = 6; flush = true; }
+        if(ile >= 5 && set < 6) { 
+            set = 6;
+            flush = true;
+            // which card in flash is the highest
+            int color = allCards[i].second;
+            bubbleSortFirst(allCards);
+            for (int i = allCards.size()-1; i >= 0; i--)
+            {
+                if(allCards[i].second == color) {highestCard = allCards[i].first; break;}
+            }
+        }
         i += ile;
     }
 
@@ -168,6 +206,8 @@ int Player::whichSet()
         if(allCards[0].first == 10) set = 10;
     }
 
-    // for(auto& element : allCards) std::cout<<"TEST "<<element.first<<" "<<element.second<<std::endl; 
-    return set;
+    // When player have nothing, highest card is the last one
+    if(set == 1) highestCard = allCards[allCards.size()-1].first;
+
+    playerSet = set;
 }

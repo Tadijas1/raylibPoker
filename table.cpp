@@ -40,22 +40,6 @@ std::pair<int, int> Table::giveRandomCard()
     return Rcard;
 }
 
-void Table::distrubuteCards()
-{
-    for (int i = 0; i < players.size(); i++)
-    {
-        players[i].cards.push_back(giveRandomCard());
-        players[i].cards.push_back(giveRandomCard());
-    }
-    players[0].showCards();
-    for (int i = 0; i < 5; i++) tableCards.push_back(giveRandomCard());
-    showTableCards();
-
-    std::cout<<players[0].whichSet()<<std::endl; //TESTS
-    // for (auto& element : players) element.whichSet();
-    
-}
-
 void Table::showTableCards()
 {
     for (const auto& element : tableCards)
@@ -97,4 +81,21 @@ void Table::showTableCards()
         std::cout<<"Table: "<<": "<<text<<std::endl;
     }
     std::cout<<std::endl;
+}
+
+void Table::distrubuteCards()
+{
+    for(auto& element : players)
+    {
+        element.cards.push_back(giveRandomCard());
+        element.cards.push_back(giveRandomCard());
+        
+    }
+    for (int i = 0; i < 5; i++) tableCards.push_back(giveRandomCard());
+    for(auto& element : players) element.calculateSet();
+
+    for(auto& element : players) element.showCards();
+    showTableCards();
+    for(auto& element : players) element.showSet();
+    // for (auto& element : players) element.calcualte();   
 }
