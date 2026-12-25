@@ -113,7 +113,7 @@ void Player::showSet()
     }
     // highest card in set
     std::cout<<std::endl;
-    std::cout<<"highest card: "<<highestCard<<std::endl;
+    std::cout<<"highest card in set: "<<highestCard<<std::endl;
     std::cout<<std::endl;
 
 }
