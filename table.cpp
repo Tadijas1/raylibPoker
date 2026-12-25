@@ -46,6 +46,55 @@ void Table::distrubuteCards()
     {
         players[i].cards.push_back(giveRandomCard());
         players[i].cards.push_back(giveRandomCard());
-        players[i].showCards();
     }
+    players[0].showCards();
+    for (int i = 0; i < 5; i++) tableCards.push_back(giveRandomCard());
+    showTableCards();
+
+    std::cout<<players[0].whichSet()<<std::endl; //TESTS
+    // for (auto& element : players) element.whichSet();
+    
+}
+
+void Table::showTableCards()
+{
+    for (const auto& element : tableCards)
+    {
+        std::string text = "";
+
+        switch (element.first)
+        {
+        case 11:
+            text += "walet"; break;
+        case 12:
+            text += "dama"; break;
+        case 13:
+            text += "krol"; break;
+        case 14:
+            text += "as"; break;
+        default:
+            text += std::to_string(element.first); break;
+        } text += " ";
+        switch (element.second)
+        {
+        case 1:
+            text += "♠️";
+        break;
+        case 2:
+            text += "♥️";
+        break;
+        case 3:
+            text += "♦️";
+        break;
+        case 4:
+            text += "♣️";
+        break;
+        default:
+            text += "ERROR";
+        break;
+        }
+
+        std::cout<<"Table: "<<": "<<text<<std::endl;
+    }
+    std::cout<<std::endl;
 }
