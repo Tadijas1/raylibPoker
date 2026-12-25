@@ -129,10 +129,10 @@ void Player::calculateSet()
     bubbleSortFirst(allCards);
     
     int i = 0;
+    bool para = false;
+    bool triple = false;
     while(i < allCards.size()-1)
     {    
-        bool para = false;
-        bool triple = false;
         
         int ile = std::count_if(allCards.begin(), allCards.end(), [&](const auto& card) {return card.first == allCards[i].first; });
         
