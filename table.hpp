@@ -7,9 +7,12 @@
 class Table
 {
     std::mt19937 gen;
-
+    int round;
+    bool isBet;
+    
     public:
     std::vector<Player> players;
+    bool isEnd;
     int moneyBet;
     std::vector<std::pair<int, int>> outOfDeck;
     std::vector<std::pair<int, int>> tableCards;
@@ -17,5 +20,6 @@ class Table
     Table();
     std::pair<int, int> giveRandomCard();
     void distrubuteCards();
-    void showTableCards();
+    void runRound();
+    void showTableCards(int howMany);
 };
