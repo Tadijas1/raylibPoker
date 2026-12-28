@@ -13,8 +13,7 @@ int main()
     {
         table.runRound();
     }
-    
-    
+    table.runHowWins();
 
     return 0;
 }

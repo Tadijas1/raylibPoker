@@ -1,6 +1,38 @@
 #include "table.hpp"
 #include <iostream>
-#include <ncurses.h>
+#include <unistd.h>
+#include <termios.h>
+#include <cstdio>
+#include <cstdlib>
+
+void bubbleSortPair(std::vector<std::pair<int, int>>& tab) {
+    std::size_t n = tab.size();
+    bool zamiana = true;
+
+    while (zamiana && n > 1) {
+        zamiana = false;
+        for (std::size_t i = 0; i < n - 1; ++i) {
+            if (tab[i].second > tab[i + 1].second) {
+                std::swap(tab[i], tab[i + 1]);
+                zamiana = true;
+            }
+        }
+        --n; // największy element jest już na końcu
+    }
+}
+
+char getKey() {
+    termios oldt, newt;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+    char c = getchar();
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    return c;
+}
 
 Table::Table()
 :gen(std::random_device{}())
@@ -14,6 +46,7 @@ Table::Table()
     isEnd = false;
     isBet = false;
     round = 1;
+    moneyInTable = 0;
 }
 
 std::pair<int, int> Table::giveRandomCard()
@@ -102,27 +135,95 @@ void Table::distrubuteCards()
 
 void Table::runRound()
 {
+    char question;
+
+    //clearing terminal
+    system("clear");
+
     // show cards
     players[0].showCards();
     showTableCards(round+2);
 
-    // shoudl end the game?
-    if(round == 3) isEnd = true;
+    if(!players[0].passed) {
+        
+        
+        // printing the player options
+        if(isBet) std::cout<<"1. PAS"<<std::endl;
+        else std::cout<<"1. SKIP"<<std::endl;
+        std::cout<<"2. RISE"<<std::endl;
+        if(isBet) std::cout<<"3. STAY"<<std::endl;
+        
+        // question
+        question = getKey();
+        
+        // cout'ing answer
+        if(question == '1' && isBet) {
+            players[0].passed = true;
+            std::cout<<std::endl;
+        } else if(question == '1' && !isBet) {
+            std::cout<<std::endl;
+        }
+        if(question == '2') {
+            int money;
+            if(players[0].money != 0) {
+                while(true)
+                {
+                    std::cout<<"Your budget: "<<players[0].money<<"$"<<std::endl;
+                    std::cout<<"How many: ";
+                    std::cin>>money;
+        
+                    // just for next getKey() working
+                    char x = getKey();
+        
+                    // dose player have that much money
+                    if(money <= players[0].money && money > 0) {
+                        players[0].money -= money;
+                        moneyBet = money;
+                        moneyInTable += money;
+                        break;
+                    } else {
+                        std::cout<<"Not enought money"<<std::endl;
+                    }
+                }
+            } else {
+                std::cout<<"You have 0$"<<std::endl;
+            }
+        }
+    }
 
-    // printing the player options
-    if(isBet) std::cout<<"1. PAS"<<std::endl;
-    else std::cout<<"1. SKIP"<<std::endl;
-    std::cout<<"2. RISE"<<std::endl;
-    if(isBet) std::cout<<"3. STAY"<<std::endl;
-
-    // question
-    initscr();
-    noecho();
-    int question = getch();
-    endwin();
+    // press any key to next round
+    std::cout<<"press any key to go to next round"<<std::endl;
+    question = getKey();
     std::cout<<std::endl;
 
+    // shoudl end the game?
+    if(round == 2) isEnd = true;
 
     // another round valable
     round++;
+}
+
+void Table::runHowWins()
+{
+    //show all players cards
+    for(auto& element : players) {element.showCards(); element.showSet();}
+    showTableCards(5);
+
+    // creating sorted tabele of players sets
+    std::vector<std::pair<int, int>> sets;
+    for(int i = 0; i < players.size(); i++) sets.push_back({i, players[i].playerSet});
+    bubbleSortPair(sets);
+
+    // showing who wins this round in poker
+    players[sets[sets.size()-1].first].showWin(moneyInTable);
+    
+    // reseting values to next round
+    for(auto& element : players) element.setValues();
+    moneyBet = 0;
+    moneyInTable = 0;
+    round = 1;
+    isEnd = false;
+    outOfDeck.clear();
+    tableCards.clear();
+    isBet = false;
 }

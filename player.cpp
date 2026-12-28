@@ -44,6 +44,7 @@ Player::Player(Table* tableptr, std::string name, int money)
 
     currentBet = 0;
     highestCard = 2;
+    passed = false;
 }
 
 void Player::showCards()
@@ -116,6 +117,23 @@ void Player::showSet()
     std::cout<<"highest card in set: "<<highestCard<<std::endl;
     std::cout<<std::endl;
 
+}
+
+void Player::showWin(int tableMoney)
+{
+    // showing winner
+    std::cout<<"Winner: "<<name<<std::endl;
+    std::cout<<"Erned money: "<<tableMoney<<std::endl;
+    money += tableMoney;
+}
+
+void Player::setValues()
+{
+    currentBet = 0;
+    highestCard = 2;
+    passed = false;
+    allCards.clear();
+    cards.clear();
 }
 
 void Player::calculateSet()
