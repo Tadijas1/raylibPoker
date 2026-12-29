@@ -79,6 +79,7 @@ std::pair<int, int> Table::giveRandomCard()
 
 void Table::showTableCards(int howMany)
 {
+    std::cout<<std::endl;
     for (int i = 0; i < tableCards.size(); i++)
     {
         std::string text = "";
@@ -216,6 +217,11 @@ void Table::runHowWins()
 
     // showing who wins this round in poker
     players[sets[sets.size()-1].first].showWin(moneyInTable);
+
+    // press any key to next round
+    std::cout<<"press any key to go to next round"<<std::endl;
+    char x = getKey();
+    std::cout<<std::endl;
     
     // reseting values to next round
     for(auto& element : players) element.setValues();

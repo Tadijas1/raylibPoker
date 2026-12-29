@@ -82,12 +82,10 @@ void Player::showCards()
 
         std::cout<<name<<": "<<text<<std::endl;
     }
-    std::cout<<std::endl;
 }
 
 void Player::showSet()
 {
-    std::cout<<name<<": ";
     // which set
     switch (playerSet)
     {

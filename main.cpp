@@ -6,14 +6,15 @@ int main()
 
     Table table = Table();
     
-    table.distrubuteCards();
-
     
-    while (!table.isEnd)
+    for (int i = 0; i < 5; i++)
     {
-        table.runRound();
+        table.distrubuteCards();
+        while (!table.isEnd)
+        {
+            table.runRound();
+        }
+        table.runHowWins();
     }
-    table.runHowWins();
-
     return 0;
 }
