@@ -1,22 +1,23 @@
 #pragma once
 #include "player.hpp"
+#include "random.hpp"
 #include <vector>
 #include <random>
 #include <cstdlib>
 
 class Table
 {
-    std::mt19937 gen;
+    Random rand;
     int round;
-    bool isBet;
-    int moneyBet;
     int moneyInTable;
     
     public:
+    int moneyBet;
     std::vector<Player> players;
-    bool isEnd;
     std::vector<std::pair<int, int>> outOfDeck;
     std::vector<std::pair<int, int>> tableCards;
+    bool isEnd;
+    bool isBet;
 
     Table();
     std::pair<int, int> giveRandomCard();
@@ -24,4 +25,5 @@ class Table
     void runRound();
     void runHowWins();
     void showTableCards(int howMany);
+    void setValues();
 };

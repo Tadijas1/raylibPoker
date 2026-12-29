@@ -34,8 +34,9 @@ char getKey() {
     return c;
 }
 
+
+
 Table::Table()
-:gen(std::random_device{}())
 {
     moneyBet = 0;
     players.push_back(Player{this, "Mateusz", 400});
@@ -56,10 +57,8 @@ std::pair<int, int> Table::giveRandomCard()
     int i = 0;
     do {
         // randomyzing
-        std::uniform_int_distribution<int> dist(2, 14);
-        int number = dist(gen);    // int number = GetRandomValue(2, 14);
-        std::uniform_int_distribution<int> dist2(1, 4);
-        int color = dist2(gen);    // int color = GetRandomValue(1, 4);
+        int number = rand.random(2, 14);    // int number = GetRandomValue(2, 14);
+        int color = rand.random(1, 4);    // int color = GetRandomValue(1, 4);
         
         Rcard = {number, color};
         
@@ -77,9 +76,22 @@ std::pair<int, int> Table::giveRandomCard()
     return Rcard;
 }
 
+void Table::distrubuteCards()
+{
+    for(auto& element : players)
+    {
+        element.cards.push_back(giveRandomCard());
+        element.cards.push_back(giveRandomCard());
+        
+    }
+    for (int i = 0; i < 5; i++) tableCards.push_back(giveRandomCard());
+    for(auto& element : players) element.calculateSet();
+}
+
 void Table::showTableCards(int howMany)
 {
     std::cout<<std::endl;
+    std::cout<<"Table money: "<<moneyInTable<<"$"<<std::endl;
     for (int i = 0; i < tableCards.size(); i++)
     {
         std::string text = "";
@@ -122,40 +134,27 @@ void Table::showTableCards(int howMany)
     std::cout<<std::endl;
 }
 
-void Table::distrubuteCards()
-{
-    for(auto& element : players)
-    {
-        element.cards.push_back(giveRandomCard());
-        element.cards.push_back(giveRandomCard());
-        
-    }
-    for (int i = 0; i < 5; i++) tableCards.push_back(giveRandomCard());
-    for(auto& element : players) element.calculateSet();
-}
-
 void Table::runRound()
 {
     char question;
 
     //clearing terminal
     system("clear");
-
+    
     // show cards
     players[0].showCards();
     showTableCards(round+2);
 
     if(!players[0].passed) {
-        
-        
         // printing the player options
         if(isBet) std::cout<<"1. PAS"<<std::endl;
         else std::cout<<"1. SKIP"<<std::endl;
         std::cout<<"2. RISE"<<std::endl;
         if(isBet) std::cout<<"3. STAY"<<std::endl;
-        
+
         // question
         question = getKey();
+        
         
         // cout'ing answer
         if(question == '1' && isBet) {
@@ -172,15 +171,16 @@ void Table::runRound()
                     std::cout<<"Your budget: "<<players[0].money<<"$"<<std::endl;
                     std::cout<<"How many: ";
                     std::cin>>money;
-        
+                    
                     // just for next getKey() working
                     char x = getKey();
-        
+                    
                     // dose player have that much money
                     if(money <= players[0].money && money > 0) {
                         players[0].money -= money;
                         moneyBet = money;
                         moneyInTable += money;
+                        isBet = true;
                         break;
                     } else {
                         std::cout<<"Not enought money"<<std::endl;
@@ -192,14 +192,36 @@ void Table::runRound()
         }
     }
 
+    // bot play simulation
+    for(int i = 1; i < players.size(); i++) {
+        int botsPassed = 0;
+        if(!players[i].passed) {
+            int bet = players[i].botCalculations();
+            moneyBet += bet;
+            moneyInTable += bet;
+            std::cout<<"On a table: "<<moneyBet<<std::endl;
+        } else {
+            botsPassed++;
+        }
+
+        // if(players[0].passed && botsPassed == 3) {
+
+        // }
+        
+        // press any key to next round
+        std::cout<<"press any key to go to next round"<<std::endl;
+        question = getKey();
+        std::cout<<std::endl;
+    }
+    
     // press any key to next round
     std::cout<<"press any key to go to next round"<<std::endl;
     question = getKey();
     std::cout<<std::endl;
-
+    
     // shoudl end the game?
     if(round == 2) isEnd = true;
-
+    
     // another round valable
     round++;
 }
@@ -209,20 +231,25 @@ void Table::runHowWins()
     //show all players cards
     for(auto& element : players) {element.showCards(); element.showSet();}
     showTableCards(5);
-
+    
     // creating sorted tabele of players sets
     std::vector<std::pair<int, int>> sets;
     for(int i = 0; i < players.size(); i++) sets.push_back({i, players[i].playerSet});
     bubbleSortPair(sets);
-
+    
     // showing who wins this round in poker
     players[sets[sets.size()-1].first].showWin(moneyInTable);
-
+    
     // press any key to next round
     std::cout<<"press any key to go to next round"<<std::endl;
     char x = getKey();
     std::cout<<std::endl;
     
+    setValues();
+}
+
+void Table::setValues()
+{
     // reseting values to next round
     for(auto& element : players) element.setValues();
     moneyBet = 0;

@@ -42,9 +42,7 @@ Player::Player(Table* tableptr, std::string name, int money)
     this -> name = name;
     this -> money = money;
 
-    currentBet = 0;
-    highestCard = 2;
-    passed = false;
+    setValues();
 }
 
 void Player::showCards()
@@ -125,13 +123,81 @@ void Player::showWin(int tableMoney)
     money += tableMoney;
 }
 
-void Player::setValues()
+int Player::botCalculations()
 {
-    currentBet = 0;
-    highestCard = 2;
-    passed = false;
-    allCards.clear();
-    cards.clear();
+    // bot's AI
+    int precent = rand.random(1, 100);
+    int betMoney = 0;
+    if(tableptr -> isBet == false) {
+        // no bet
+        switch (precent)
+        {
+        case 1 ... 70:
+            betMoney = 0;
+        break;
+        case 71 ... 85:
+            if(money - 10 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney = 10;
+        break;
+        case 86 ... 95:
+            if(money - 25 < 0) {betMoney = money; haveAllIn = true;}
+            else {betMoney = 25;}
+        break;
+        case 96 ... 100:
+            if(money - 50 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney = 50;
+        break;
+        }
+    } else if (money < (tableptr -> moneyBet)/2) {
+        // bet < 50 % players money
+        switch (precent)
+        {
+        case 1 ... 20:
+            betMoney = 0;
+            passed = true;
+        break;
+        case 21 ... 80:
+            if(money - tableptr -> moneyBet < 0) {betMoney = money; haveAllIn = true;} 
+            else betMoney = tableptr -> moneyBet;
+        break;
+        case 81 ... 89:
+            if(money - ((tableptr -> moneyBet) + 10) < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney += 10;
+        break;
+        case 90 ... 96:
+            if(money - 25 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney += 25;
+        break;
+        case 97 ... 100:
+            if(money - 35 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney += 35;
+        break;
+        }
+    } else {
+        // bet > 50% players money
+        switch (precent)
+        {
+        case 0 ... 25:
+            betMoney = 0;
+            passed = true;
+        break;
+        case 26 ... 90:
+            if(money - tableptr -> moneyBet < 0) {betMoney = money; haveAllIn = true;} 
+            else betMoney = tableptr -> moneyBet;
+        break;
+        case 91 ... 97:
+            if(money - 10 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney += 10;
+        break;
+        case 98 ... 100:
+            if(money - 25 < 0) {betMoney = money; haveAllIn = true;}
+            else betMoney += 25;
+        break;
+        }
+    }
+    std::cout<<name<<": "<<"+"<<betMoney<<std::endl;
+
+    return betMoney;
 }
 
 void Player::calculateSet()
@@ -226,4 +292,14 @@ void Player::calculateSet()
     if(set == 1) highestCard = allCards[allCards.size()-1].first;
 
     playerSet = set;
+}
+
+void Player::setValues()
+{
+    currentBet = 0;
+    highestCard = 2;
+    passed = false;
+    haveAllIn = false;
+    allCards.clear();
+    cards.clear();
 }

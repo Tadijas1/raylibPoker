@@ -1,4 +1,5 @@
 #pragma once
+#include "random.hpp"
 #include <vector>
 #include <utility>
 #include <string>
@@ -8,11 +9,13 @@ class Table;
 class Player
 {
     Table* tableptr;
+    Random rand;
 
     std::string name;
-    int currentBet;
     std::vector<std::pair<int, int>> allCards; // table + player cards
+    int currentBet;
     int highestCard;
+    bool haveAllIn;
     
     public:
     int playerSet;
@@ -25,5 +28,6 @@ class Player
     void showCards();
     void showSet();
     void showWin(int tableMoney);
+    int botCalculations();
     void setValues();
 };
